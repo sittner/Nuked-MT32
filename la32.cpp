@@ -1106,7 +1106,7 @@ void la32_t::clock(uint32_t samples)
                 if (!(ring && (i & 1) == 0))
                 {
                     int32_t ot1 = mul(oo, pan1);
-                    accum[oddeven][outch] += ot1 >> 7;
+                    accum[oddeven][outch] += (ot1 >> 7) + ((ot1 >> 6) & 1);
 
                     int32_t c = (~ot1 >> 6) & 1;
                     int32_t ot2 = oo + (~ot1 >> 7) + c;
