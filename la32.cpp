@@ -186,6 +186,8 @@ la32_t::la32_t(mt32_t *_mt32) : mt32(_mt32)
 
     mem[0] = mem[1] = 0;
     prev = 0;
+    memset(prev_cur, 0, sizeof(prev_cur));
+    memset(prev_last, 0, sizeof(prev_last));
 
     pcm = mt32->pcm;
 }
@@ -735,8 +737,9 @@ void la32_t::clock(uint32_t samples)
                             c = (ot4 & 1) != 0;
                             int32_t ot7 = (ot4 >> 1) + ot3 + c;
                             int32_t ot8 = (ot7 >> 7) & 127; if (ot7 & 0x2000) ot8 |= 128;
-                            int32_t ot5 = mul(prev, ot8) >> 6;
-                            int32_t ot6 = mul(prev, ot7 & 127) >> 13;
+                            int32_t rs = prev_last[(i - 1) & 31];
+                            int32_t ot5 = mul(rs, ot8) >> 6;
+                            int32_t ot6 = mul(rs, ot7 & 127) >> 13;
                             prev = oo;
                             oo = ot5 + ot6;
                         }
@@ -1088,14 +1091,17 @@ void la32_t::clock(uint32_t samples)
                         c = (ot4 & 1) != 0;
                         int32_t ot7 = (ot4 >> 1) + ot3 + c;
                         int32_t ot8 = (ot7 >> 7) & 127; if (ot7 & 0x2000) ot8 |= 128;
-                        int32_t ot5 = mul(prev, ot8) >> 6;
-                        int32_t ot6 = mul(prev, ot7 & 127) >> 13;
+                        int32_t rs = prev_last[(i - 1) & 31];
+                        int32_t ot5 = mul(rs, ot8) >> 6;
+                        int32_t ot6 = mul(rs, ot7 & 127) >> 13;
                         prev = oo;
                         oo = ot5 + ot6;
                     }
                     else
                         prev = oo;
                 }
+
+                prev_cur[i] = prev;
 
                 if (!(ring && (i & 1) == 0))
                 {
@@ -1191,6 +1197,8 @@ void la32_t::clock(uint32_t samples)
                     mt32->mcu->la32_sh3 = i == 31;
             }
         }
+
+        memcpy(prev_last, prev_cur, sizeof(prev_last));
 
         for (int i = 0; i < 8; i++) {
             int32_t v = accum[oddeven][i];

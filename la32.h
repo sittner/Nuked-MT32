@@ -54,6 +54,7 @@ private:
 
     int32_t mem[2];
     int32_t prev;
+    int32_t prev_cur[32], prev_last[32]; // each slot's output before the ring stage, in this / the previous frame
 
 public:
 
