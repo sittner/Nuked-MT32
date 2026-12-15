@@ -454,7 +454,7 @@ void la32_t::clock(uint32_t samples)
                 {
                     int_state = true;
                     
-                    int_status = 0x80 | i | (tv << 5);
+                    int_status = 0xc0 | i | (tv << 5);
 
                     mt32->mcu->execute_set_input(i8x9x_device::EXTINT_LINE, 1);
 
@@ -576,7 +576,7 @@ void la32_t::clock(uint32_t samples)
                     {
                         int_state = true;
 
-                        int_status = (i + 1) & 31;
+                        int_status = 0x40 | ((i + 1) & 31);
 
                         mt32->mcu->execute_set_input(i8x9x_device::EXTINT_LINE, 1);
 
@@ -630,7 +630,7 @@ void la32_t::clock(uint32_t samples)
                     {
                         int_state = true;
 
-                        int_status = ((i + 1) & 31) | 32;
+                        int_status = 0x40 | ((i + 1) & 31) | 32;
 
                         mt32->mcu->execute_set_input(i8x9x_device::EXTINT_LINE, 1);
 
